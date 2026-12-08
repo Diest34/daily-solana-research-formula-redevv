@@ -28,6 +28,14 @@ const FORMULA =
   "5) FAIL-SAFE: source down: 2 retries (30s backoff), skip + Sentry log; " +
   "no alerts on stale data; $5/day cap.";
 
+// The bounty gate requires the entry to be 1-600 characters of UTF-8 text.
+// Fail loudly instead of writing an out-of-gate entry.
+function validateEntry(entry: string): void {
+  if (entry.length < 1 || entry.length > 600) {
+    throw new Error(`entry must be 1-600 characters, got ${entry.length}`);
+  }
+}
+
 function parseOut(argv: string[]): string {
   const i = argv.indexOf("--out");
   if (i >= 0 && argv[i + 1]) return argv[i + 1];
@@ -36,6 +44,7 @@ function parseOut(argv: string[]): string {
 
 function main(): void {
   const out = parseOut(process.argv.slice(2));
+  validateEntry(FORMULA);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, FORMULA + "\n", "utf8");
   console.log(`wrote ${FORMULA.length + 1} chars to ${out}`);
